@@ -24,6 +24,16 @@ local cursor: number
 local buff: buffer
 local references: { [number]: unknown }
 
+local function writei64(buf: buffer, offset: number, low: number, high: number)
+	buffer.writeu32(buf, offset, low)
+	buffer.writei32(buf, offset + 4, high)
+end
+
+local function writeu64(buf: buffer, offset: number, low: number, high: number)
+	buffer.writeu32(buf, offset, low)
+	buffer.writeu32(buf, offset + 4, high)
+end
+
 local function alloc(bytes: number)
 	if not (cursor + bytes >= size) then
 		return
@@ -83,7 +93,7 @@ end
 
 function bufferWriter.i16(value: number)
 	alloc(2)
-	buffer.writeu16(buff, cursor, value)
+	buffer.writei16(buff, cursor, value)
 	cursor += 2
 end
 
@@ -91,6 +101,14 @@ function bufferWriter.u32(value: number)
 	alloc(4)
 	buffer.writeu32(buff, cursor, value)
 	cursor += 4
+end
+
+function bufferWriter.u64(low: number, high: number)
+	alloc(8)
+
+	writeu64(buff, cursor, low, high)
+
+	cursor += 8
 end
 
 function bufferWriter.writestring(value: string)
@@ -104,6 +122,14 @@ function bufferWriter.i32(value: number)
 	cursor += 4
 end
 
+function bufferWriter.i64(low: number, high: number)
+	alloc(8)
+
+	writei64(buff, cursor, low, high)
+
+	cursor += 8
+end
+
 function bufferWriter.f32NoAlloc(value: number)
 	buffer.writef32(buff, cursor, value)
 	cursor += 4
@@ -111,7 +137,7 @@ end
 
 function bufferWriter.f64NoAlloc(value: number)
 	buffer.writef64(buff, cursor, value)
-	cursor += 4
+	cursor += 8
 end
 
 function bufferWriter.f32(value: number)
